@@ -13,7 +13,7 @@ import {
 } from '../entities/chaser.js';
 import { followChaseCamera, snapCamera } from '../core/camera.js';
 
-import { getLevel } from './registry.js';
+import { getLevel, loadLevels } from './registry.js';
 import { toWorldPlacement, levelBottom } from './grid.js';
 import {
   createTileGroups,
@@ -54,7 +54,8 @@ export { isIntroFinished } from './cutscenes.js';
 
 const FALL_DEATH_MARGIN = 300; // how far below the map dan can fall before dying
 
-export function loadLevel(levelId, game) {
+export async function loadLevel(levelId, game) {
+  await loadLevels();
   const level = getLevel(levelId);
 
   unloadLevel(game);

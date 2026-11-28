@@ -1,30 +1,83 @@
 // what is level? why is level? how is level? registry knows
-// todo convert levels to json
-//   for (const id of LEVEL_IDS) {
-//     registerLevel(await (await fetch(`levels/${id}.json`)).json());
-//   }
 
-import { levels as builtInLevels } from '../maps/levels.js';
 import { getMapRows } from './grid.js';
 
 const registry = new Map();
-
+const groups = new Map();
 const EMPTY_TILE_CHARACTERS = new Set([' ', '.']);
 
-export function registerLevel(level) {
-  validateLevel(level);
+const LEVELS_DIR = new URL('../maps/', import.meta.url);
 
-  registry.set(level.id, {
+// add all level filenames here
+const LEVEL_IDS = [
+  'menu',
+  'campaign.1'
+];
+
+let globalConfig = {};
+
+async function fetchJson(filename) {
+  const url = new URL(filename, LEVELS_DIR);
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Failed to load ${url.href} (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function loadLevels() {
+  registry.clear();
+  groups.clear();
+
+  globalConfig = await fetchJson('global.json');
+
+  await Promise.all(
+    LEVEL_IDS.map(async (id) => {
+      const data = await fetchJson(`${id}.json`);
+      registerLevel({ ...data, id }, globalConfig);
+    })
+  );
+}
+
+export function registerLevel(level, globals = globalConfig) {
+  const rawMap = Array.isArray(level?.tiles?.map)
+    ? level.tiles.map.join('\n')
+    : level?.tiles?.map;
+
+  const merged = {
     objects: {},
     signs: [],
     intro: null,
     irisIn: false,
+    ...globals,
     ...level,
+    player: {
+      ...globals.player,
+      ...level.player
+    },
     tiles: {
+      ...globals.tiles,
       ...level.tiles,
-      map: level.tiles.map.replace(/\r\n?/g, '\n')
+      definitions: {
+        ...globals.tiles?.definitions,
+        ...level.tiles?.definitions
+      },
+      map: typeof rawMap === 'string' ? rawMap.replace(/\r\n?/g, '\n') : rawMap
     }
-  });
+  };
+
+  validateLevel(merged);
+  registry.set(merged.id, merged);
+
+  // group by prefix before the first dot, example campaign.1 is in group campaign
+  const groupName = merged.id.includes('.')
+    ? merged.id.split('.')
+    : 'default';
+
+  if (!groups.has(groupName)) {
+    groups.set(groupName, []);
+  }
+  groups.get(groupName).push(merged.id);
 }
 
 export function getLevel(id) {
@@ -39,6 +92,16 @@ export function getLevel(id) {
 
 export function listLevelIds() {
   return [...registry.keys()];
+}
+
+export function getLevelGroup(groupName) {
+  return [...(groups.get(groupName) ?? [])].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true })
+  );
+}
+
+export function listLevelGroups() {
+  return [...groups.keys()];
 }
 
 // check if levels were written correctly (headache saver 3000)
@@ -74,8 +137,4 @@ function validateLevel(level) {
   if (level.intro === 'door' && !level.objects?.escapeDoor) {
     fail('intro "door" needs objects.escapeDoor.');
   }
-}
-
-for (const level of Object.values(builtInLevels)) {
-  registerLevel(level);
 }

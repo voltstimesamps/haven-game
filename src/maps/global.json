@@ -1,0 +1,31 @@
+{
+  "background": "#0a0605",
+  "backdrop": {
+    "image": "assets/TileSafe.png",
+    "margin": 8,
+    "colors": ["#3a2a20", "#4a2a1a", "#3d1f1a", "#2c2a22", "#33302a"],
+    "brightness": [0.35, 0.7]
+  },
+  "player": {
+    "idleImage": "assets/animations/DanBlink.png",
+    "idleFrames": 10,
+    "runImage": "assets/animations/DanRun.png",
+    "runFrames": 12,
+    "hurtImage": "assets/animations/DanHurt.png",
+    "hurtFrames": 14
+  },
+  "tiles": {
+    "definitions": {
+      "#": {
+        "image": "assets/TileSafe.png",
+        "solid": true,
+        "tint": ["#b07850", "#9a8a74", "#a8643c"]
+      },
+      "=": {
+        "image": "assets/TileSafe.png",
+        "solid": true,
+        "tint": ["#b8683a", "#9c5a36"]
+      }
+    }
+  }
+}

@@ -21,7 +21,7 @@ import { game } from './game.js';
 
 const menu = {
   async enter() {
-    loadLevel('menu/mainmenu', game);
+    loadLevel('menu', game);
     await loadAll();
     playMusic('chill');
   },
@@ -51,7 +51,7 @@ const menu = {
 
 const play = {
   async enter() {
-    loadLevel('campaign1/one', game);
+    loadLevel('campaign.1', game);
     await loadAll();
     resetClock();
     stopMusic();
