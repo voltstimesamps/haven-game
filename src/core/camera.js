@@ -9,6 +9,8 @@ const FRAME_SECONDS = 1 / 60;
 let snapNextFrame = true;
 let shakeTime = 0;
 let shakeMagnitude = 0;
+let cameraOffsetX = 0;
+let cameraOffsetY = 0;
 
 export function fitCameraToCanvas() {
   camera.zoom = height / VIEW_HEIGHT;
@@ -22,20 +24,28 @@ export function snapCamera() {
   snapNextFrame = true;
 }
 
+export function setCameraOffset(x = 0, y = 0) {
+  cameraOffsetX = -x;
+  cameraOffsetY = y;
+}
+
 export function followCamera(target) {
   if (!target) {
     return;
   }
 
+  const targetX = target.x + cameraOffsetX;
+  const targetY = target.y + cameraOffsetY;
+
   if (snapNextFrame) {
-    camera.x = target.x;
-    camera.y = target.y;
+    camera.x = targetX;
+    camera.y = targetY;
     snapNextFrame = false;
     return;
   }
 
-  camera.x += (target.x - camera.x) * FOLLOW_SPEED;
-  camera.y += (target.y - camera.y) * FOLLOW_SPEED;
+  camera.x += (targetX - camera.x) * FOLLOW_SPEED;
+  camera.y += (targetY - camera.y) * FOLLOW_SPEED;
 
   if (shakeTime > 0) {
     camera.x += random(-shakeMagnitude, shakeMagnitude);

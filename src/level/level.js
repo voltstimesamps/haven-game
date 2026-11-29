@@ -219,13 +219,13 @@ export function drawLevel(game) {
 }
 
 // draw in worldspace high here
-export function drawLevelOverlay(game) {
+export function drawLevelOverlay(game, cursorActive = true) {
   if (!game.activeLevel) {
     return;
   }
 
   camera.on();
-  drawReferenceCursor(game.selectedItem, game.player);
+  drawReferenceCursor(game.selectedItem, game.player, cursorActive);
   drawDynamite(game.dynamite, game.player, game.selectedItem === 'dynamite');
   drawPogo(game.pogo, game.player, game.selectedItem === 'pogo');
   drawChaser(game.chaser, game.player);

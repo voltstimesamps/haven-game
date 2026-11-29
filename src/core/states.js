@@ -5,32 +5,62 @@ import {
   drawLevel,
   drawLevelOverlay
 } from '../level/level.js';
+import { getLevelGroup, getMenuGui } from '../level/registry.js';
 
 import { hudText, drawHealth, drawItems } from './hud.js';
-
 import {
   formatClock,
   tickClock,
   getClock,
   resetClock
 } from './clock.js';
+import { updateButtons, resolveGuiX } from './gui.js';
+import {
+  ensureTitleImageLoaded,
+  drawTitleImage,
+  buildMainMenuButtons,
+  buildLevelSelectButtons,
+  buildPauseButtons,
+  buildCompleteButtons,
+  drawMenuOverlay
+} from './menus.js';
+import { setCameraOffset, snapCamera } from './camera.js';
 
 import { playMusic, stopMusic } from './music.js';
-import { playSound } from './sound.js';
 import { game } from './game.js';
+
+function applyMenuCamera() {
+  const camOffset = getMenuGui().cameraOffset ?? { x: 115, y: 0 };
+  setCameraOffset(camOffset.x, camOffset.y);
+  snapCamera();
+}
+
+let menuButtons = [];
+let menuFocus = { index: 0 };
 
 const menu = {
   async enter() {
-    loadLevel('menu', game);
-    await loadAll();
-    playMusic('chill');
+    if (game.activeLevelId !== 'menu') {
+      await loadLevel('menu', game);
+      ensureTitleImageLoaded();
+      await loadAll();
+      playMusic('chill');
+    }
+
+    applyMenuCamera();
+    menuFocus = { index: 0 };
+    menuButtons = buildMainMenuButtons({
+      onLevelSelect: () => setState('levelSelect'),
+      onContinue: () => {
+        const firstLevel = getLevelGroup('campaign').at(0) ?? 'campaign.1';
+        startCampaignLevel(firstLevel);
+      }
+    });
   },
 
   update() {
-    if (kb.presses('enter') || (mouse.presses('left'))) {
-      playSound('play');
-      setState('play');
-    }
+    updateLevel(game);
+    updateButtons(menuButtons, menuFocus);
   },
 
   draw() {
@@ -38,26 +68,121 @@ const menu = {
   },
 
   hud() {
-    drawLevelOverlay(game);
-    hudText('DYNAMITE DAN', 0, -height / 2 + 96, 48);
-    drawPlayButton();
-    hudText('ENTER or click PLAY', 0, height / 2 - 54, 18);
+    const mainCfg = getMenuGui().main ?? {};
+    drawLevelOverlay(game, false);
+    drawTitleImage();
+    drawMenuOverlay(mainCfg.panel, menuButtons, menuFocus);
+
+    if (mainCfg.hint) {
+      hudText(
+        mainCfg.hint.text,
+        resolveGuiX(mainCfg.hint.x),
+        height / 2 - (mainCfg.hint.bottomOffset ?? 28),
+        mainCfg.hint.size ?? 12
+      );
+    }
   },
 
   exit() {
-    unloadLevel(game);
+    setCameraOffset(0, 0);
+    cursor(ARROW);
   }
 };
 
+let levelSelectButtons = [];
+let levelSelectFocus = { index: 0 };
+
+const levelSelect = {
+  async enter() {
+    if (game.activeLevelId !== 'menu') {
+      await loadLevel('menu', game);
+      await loadAll();
+    }
+
+    applyMenuCamera();
+    levelSelectFocus = { index: 0 };
+    levelSelectButtons = buildLevelSelectButtons({
+      onSelectLevel: (levelId) => startCampaignLevel(levelId),
+      onBack: () => setState('menu')
+    });
+  },
+
+  update() {
+    updateLevel(game);
+
+    if (kb.presses('escape')) {
+      setState('menu');
+      return;
+    }
+
+    updateButtons(levelSelectButtons, levelSelectFocus);
+  },
+
+  draw() {
+    drawLevel(game);
+  },
+
+  hud() {
+    drawLevelOverlay(game, false);
+    drawMenuOverlay(getMenuGui().levelSelect?.panel, levelSelectButtons, levelSelectFocus);
+  },
+
+  exit() {
+    setCameraOffset(0, 0);
+    cursor(ARROW);
+  }
+};
+
+let selectedCampaignId = 'campaign.1';
+let isPaused = false;
+let pauseButtons = [];
+let pauseFocus = { index: 0 };
+
+function openPause() {
+  isPaused = true;
+  pauseFocus = { index: 0 };
+  cursor(ARROW);
+
+  pauseButtons = buildPauseButtons({
+    onResume: () => {
+      isPaused = false;
+    },
+    onRestart: () => {
+      isPaused = false;
+      setState('play');
+    },
+    onMenu: () => {
+      isPaused = false;
+      setState('menu');
+    }
+  });
+}
+
 const play = {
   async enter() {
-    loadLevel('campaign.1', game);
+    isPaused = false;
+    setCameraOffset(0, 0);
+    await loadLevel(selectedCampaignId, game);
     await loadAll();
     resetClock();
     stopMusic();
   },
 
   update() {
+    if (game.entrance?.phase === 'done' && kb.presses('escape')) {
+      if (isPaused) {
+        isPaused = false;
+      } else {
+        openPause();
+      }
+      return;
+    }
+
+    if (isPaused) {
+      updateButtons(pauseButtons, pauseFocus);
+      return;
+    }
+
     const result = updateLevel(game);
 
     if (game.chaseStarted) {
@@ -65,18 +190,16 @@ const play = {
     }
 
     if (result === 'complete') {
-      setState('menu');
+      const campaign = getLevelGroup('campaign');
+      const idx = campaign.indexOf(selectedCampaignId);
+      game.nextLevelId = idx !== -1 ? (campaign.at(idx + 1) ?? null) : null;
+      setState('complete');
       return;
     }
 
     if (result === 'dead') {
-      // restart the level from the beginning.
       setState('play');
       return;
-    }
-
-    if (game.entrance?.phase === 'done' && kb.presses('escape')) {
-      setState('menu');
     }
   },
 
@@ -85,7 +208,7 @@ const play = {
   },
 
   hud() {
-    drawLevelOverlay(game);
+    drawLevelOverlay(game, !isPaused);
     drawHealth(game.player);
     drawItems(game.selectedItem);
 
@@ -93,58 +216,70 @@ const play = {
       hudText('CRAG INCOMING', 0, -height / 2 + 40);
       hudText(formatClock(getClock()), 0, -height / 2 + 70);
     }
+
+    if (isPaused) {
+      drawMenuOverlay(getMenuGui().pause?.panel, pauseButtons, pauseFocus);
+    }
   },
 
   exit() {
+    isPaused = false;
+    cursor(ARROW);
     unloadLevel(game);
   }
 };
 
-const PLAY_BUTTON = {
-  x: 0,
-  y: 200,
-  width: 220,
-  height: 64
+let completeButtons = [];
+let completeFocus = { index: 0 };
+
+const complete = {
+  enter() {
+    cursor(ARROW);
+    completeFocus = { index: 0 };
+    completeButtons = buildCompleteButtons(game.nextLevelId, {
+      onNextLevel: () => startCampaignLevel(game.nextLevelId),
+      onRestart: () => setState('play'),
+      onLevelSelect: () => setState('levelSelect')
+    });
+  },
+
+  update() {
+    updateButtons(completeButtons, completeFocus);
+  },
+
+  draw() {
+    background('#0a0605');
+  },
+
+  hud() {
+    drawMenuOverlay(
+      getMenuGui().complete?.panel,
+      completeButtons,
+      completeFocus,
+      `TIME: ${formatClock(getClock())}`
+    );
+  },
+
+  exit() {
+    cursor(ARROW);
+  }
 };
-
-function isPlayButtonHovered() {
-  const screenMouseX = mouse.x - camera.x;
-  const screenMouseY = mouse.y - camera.y;
-
-  return (
-    screenMouseX >= PLAY_BUTTON.x - PLAY_BUTTON.width / 2 &&
-    screenMouseX <= PLAY_BUTTON.x + PLAY_BUTTON.width / 2 &&
-    screenMouseY >= PLAY_BUTTON.y - PLAY_BUTTON.height / 2 &&
-    screenMouseY <= PLAY_BUTTON.y + PLAY_BUTTON.height / 2
-  );
-}
-
-function drawPlayButton() {
-  const hovered = isPlayButtonHovered();
-
-  push();
-  rectMode(CENTER);
-  fill(hovered ? 255 : 220, hovered ? 210 : 170, 60);
-  stroke(0);
-  strokeWeight(5);
-  rect(PLAY_BUTTON.x, PLAY_BUTTON.y, PLAY_BUTTON.width, PLAY_BUTTON.height, 10);
-  fill(255);
-  stroke(0);
-  strokeWeight(2);
-  textSize(30);
-  textAlign(CENTER, CENTER);
-  text('PLAY', PLAY_BUTTON.x, PLAY_BUTTON.y);
-  pop();
-}
 
 const states = {
   menu,
-  play
+  levelSelect,
+  play,
+  complete
 };
 
 let currentState = null;
 
-export function setState(nextState) {
+export function startCampaignLevel(levelId) {
+  selectedCampaignId = levelId;
+  setState('play');
+}
+
+export async function setState(nextState) {
   const next = states[nextState];
 
   if (!next) {
@@ -154,7 +289,7 @@ export function setState(nextState) {
   currentState?.exit?.();
 
   currentState = next;
-  currentState.enter?.();
+  await currentState.enter?.();
 }
 
 export function updateState() {

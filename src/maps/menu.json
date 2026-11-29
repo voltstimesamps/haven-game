@@ -1,19 +1,99 @@
 {
   "player": {
-    "tile": { "col": 5, "row": 3.5 },
+    "tile": { "col": 14, "row": 7.5 },
     "inputEnabled": false
+  },
+  "backdrop": {
+    "margin": 20
   },
   "tiles": {
     "size": 32,
-    "originX": -320,
-    "originY": -160,
+    "originX": -480,
+    "originY": -256,
     "map": [
-      "####################",
-      "#                  #",
-      "#                  #",
-      "#        ===       #",
-      "#                  #",
-      "####################"
+      "####################################",
+      "                                   #",
+      "                                   #",
+      "                                   #",
+      "                                   #",
+      "                                   #",
+      "                                   #",
+      "                                   #",
+      "            ========               #",
+      "                                   #",
+      "                                   #",
+      "                                   #",
+      "                                   #",
+      "                                   #",
+      "####################################"
     ]
+  },
+  "gui": {
+    "cameraOffset": { "x": 115, "y": 0 },
+    "leftColumnOffset": 0,
+    "main": {
+      "logo": {
+        "image": "assets/Title.png",
+        "x": "left",
+        "topOffset": 175,
+        "maxWidth": 460
+      },
+      "hint": {
+        "text": "WASD / Arrows + ENTER or Click",
+        "x": "left",
+        "bottomOffset": 28,
+        "size": 12
+      },
+      "buttons": [
+        {
+          "action": "levelSelect",
+          "x": "left",
+          "y": 24,
+          "width": 210,
+          "height": 42,
+          "text": "SELECT LEVEL",
+          "variant": "primary",
+          "delay": 0.05
+        },
+        {
+          "action": "continue",
+          "x": "left",
+          "y": 76,
+          "width": 210,
+          "height": 38,
+          "text": "CONTINUE",
+          "variant": "secondary",
+          "delay": 0.12
+        }
+      ]
+    },
+    "levelSelect": {
+      "panel": {
+        "x": "left",
+        "y": 0,
+        "width": 410,
+        "height": 330,
+        "title": "CAMPAIGN LEVELS",
+        "subtitle": "Choose a stage to escape"
+      },
+      "grid": {
+        "x": "left",
+        "cols": 3,
+        "buttonWidth": 114,
+        "buttonHeight": 54,
+        "gapX": 10,
+        "gapY": 10,
+        "startY": -42,
+        "staggerDelay": 0.05
+      },
+      "backButton": {
+        "x": "left",
+        "y": 126,
+        "width": 150,
+        "height": 36,
+        "text": "← BACK",
+        "variant": "secondary"
+      }
+    }
   }
 }

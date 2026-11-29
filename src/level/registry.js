@@ -51,6 +51,24 @@ export function registerLevel(level, globals = globalConfig) {
     irisIn: false,
     ...globals,
     ...level,
+    backdrop: level.backdrop
+      ? {
+          ...globals.backdrop,
+          ...level.backdrop
+        }
+      : globals.backdrop,
+    gui: {
+      ...globals.gui,
+      ...level.gui,
+      theme: {
+        ...globals.gui?.theme,
+        ...level.gui?.theme,
+        variants: {
+          ...globals.gui?.theme?.variants,
+          ...level.gui?.theme?.variants
+        }
+      }
+    },
     player: {
       ...globals.player,
       ...level.player
@@ -78,6 +96,11 @@ export function registerLevel(level, globals = globalConfig) {
     groups.set(groupName, []);
   }
   groups.get(groupName).push(merged.id);
+}
+
+export function getMenuGui() {
+  const menuLevel = registry.get('menu');
+  return menuLevel?.gui ?? globalConfig.gui ?? {};
 }
 
 export function getLevel(id) {
