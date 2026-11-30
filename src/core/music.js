@@ -2,7 +2,7 @@
 
 const TRACKS = {
   chill: 'assets/music/chill.ogg',
-  chase: 'assets/music/chase.ogg'
+  chase: 'assets/music/chase2.ogg'
 };
 
 const VOLUME = 0.5;
