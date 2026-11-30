@@ -1,7 +1,7 @@
 // load and loop soundtrack
 
 const TRACKS = {
-  chill: 'assets/music/chill.ogg',
+  chill: 'assets/music/chill2.ogg',
   chase: 'assets/music/chase2.ogg'
 };
 
