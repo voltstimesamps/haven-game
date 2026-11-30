@@ -5,7 +5,7 @@ import { debugEnabled } from '../core/debug.js';
 
 const FRAME_SECONDS = 1 / 60;
 
-const CINEMATIC_SECONDS = 6; // wait for the song intro to complete before chaser starts chasing
+const CINEMATIC_SECONDS = 10;
 const INTRO_START_PARTICLES = 4;
 const INTRO_END_PARTICLES = 72;
 const ACTIVE_PARTICLE_COUNT = 28;
