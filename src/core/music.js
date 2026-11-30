@@ -5,7 +5,7 @@ const TRACKS = {
   chase: 'assets/music/chase2.ogg'
 };
 
-const VOLUME = 0.5;
+const VOLUME = 0.8;
 
 const loaded = {};
 let current = null;
