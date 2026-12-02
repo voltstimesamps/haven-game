@@ -11,7 +11,8 @@ const LEVELS_DIR = new URL('../maps/', import.meta.url);
 // add all level filenames here
 const LEVEL_IDS = [
   'menu',
-  'campaign.1'
+  'campaign.1',
+  'campaign.2'
 ];
 
 let globalConfig = {};
@@ -89,7 +90,7 @@ export function registerLevel(level, globals = globalConfig) {
 
   // group by prefix before the first dot, example campaign.1 is in group campaign
   const groupName = merged.id.includes('.')
-    ? merged.id.split('.')
+    ? merged.id.split('.')[0]
     : 'default';
 
   if (!groups.has(groupName)) {
