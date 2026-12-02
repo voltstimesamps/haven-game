@@ -101,7 +101,8 @@ export function updateDynamite(
   dynamite,
   player,
   active = true,
-  chaser = null
+  chaser = null,
+  itemInventory = null
 ) {
   if (!dynamite || !player) {
     return;
@@ -111,18 +112,20 @@ export function updateDynamite(
     dynamite.cooldown -= FRAME_SECONDS;
   }
 
-  updateHeldItem(dynamite, player, active);
+  const itemAvailable = !itemInventory || itemInventory.canUse('dynamite');
+  updateHeldItem(dynamite, player, active && itemAvailable);
 
   dynamite.heldX = dynamite.worldX;
   dynamite.heldY = dynamite.worldY;
 
   if (
     active &&
+    itemAvailable &&
     player.inputEnabled &&
     mouse.presses() &&
     dynamite.cooldown <= 0
   ) {
-    throwStick(dynamite, player);
+    throwStick(dynamite, player, itemInventory);
   }
 
   for (const stick of [...dynamite.group]) {
@@ -152,7 +155,7 @@ export function updateDynamite(
   );
 }
 
-function throwStick(dynamite, player) {
+function throwStick(dynamite, player, itemInventory) {
   // aim straight at the mouse, not the smoothed held angle.
   const angle = mouseAngleFrom();
   const dirX = cos(angle);
@@ -195,8 +198,14 @@ function throwStick(dynamite, player) {
     stick.passes(dynamite.hitbox);
   }
 
+  if (itemInventory && !itemInventory.consumeUse('dynamite')) {
+    stick.delete();
+    return false;
+  }
+
   dynamite.cooldown = THROW_COOLDOWN;
   playSound('dynamiteThrow');
+  return true;
 }
 
 function detonate(dynamite, stick, player, chaser) {

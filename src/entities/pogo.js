@@ -39,16 +39,17 @@ export function deletePogo(pogo) {
   destroyHeldItem(pogo);
 }
 
-export function updatePogo(pogo, player, active) {
+export function updatePogo(pogo, player, active, itemInventory = null) {
   if (!pogo || !player) {
     return;
   }
 
-  updateHeldItem(pogo, player, active);
+  const usable = active && (!itemInventory || itemInventory.canUse('pogo'));
+  updateHeldItem(pogo, player, usable);
 
   pogo.cooldown = Math.max(0, pogo.cooldown - FRAME_SECONDS);
 
-  if (!active || !player.inputEnabled) {
+  if (!usable || !player.inputEnabled) {
     pogo.touching = false;
     pogo.wasActive = false;
     return;
@@ -72,7 +73,12 @@ export function updatePogo(pogo, player, active) {
 
   // bounce only on first contact, not every frame the tip stays planted.
   if (pogo.touching && !wasTouching && pogo.cooldown <= 0) {
-    bounce(pogo, player, -dirX, -dirY);
+    if (!itemInventory || itemInventory.canUse('pogo')) {
+      const bounced = bounce(pogo, player, -dirX, -dirY);
+      if (bounced && itemInventory) {
+        itemInventory.consumeUse('pogo');
+      }
+    }
   }
 }
 
@@ -95,9 +101,12 @@ function bounce(pogo, player, pushX, pushY) {
 
     const change = reflectedSpeed - along;
     addVelocityChange(player, pushX * change, pushY * change);
+    pogo.cooldown = COOLDOWN_SECONDS;
+    return true;
   }
 
   pogo.cooldown = COOLDOWN_SECONDS;
+  return false;
 }
 
 // placeholder for the art. we need to keep this around as an unlockable or something

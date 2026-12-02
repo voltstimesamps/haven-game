@@ -1,6 +1,7 @@
 // what is level? why is level? how is level? registry knows
 
 import { getMapRows } from './grid.js';
+import { INFINITE_USES } from '../core/itemInventory.js';
 
 const registry = new Map();
 const groups = new Map();
@@ -136,6 +137,35 @@ function validateLevel(level) {
   };
 
   if (!level || typeof level.id !== 'string') fail('missing string "id".');
+
+  if (level.items !== undefined) {
+    if (
+      !level.items ||
+      typeof level.items !== 'object' ||
+      Array.isArray(level.items)
+    ) {
+      fail('"items" must be an object.');
+    }
+
+    for (const [itemId, config] of Object.entries(level.items)) {
+      if (!itemId.trim()) fail('"items" keys must not be empty.');
+      if (!config || typeof config !== 'object' || Array.isArray(config)) {
+        fail(`items.${itemId} must be an object.`);
+      }
+      if (!('uses' in config)) {
+        fail(`items.${itemId}.uses is required.`);
+      }
+      if (
+        config.uses !== INFINITE_USES &&
+        (!Number.isInteger(config.uses) || config.uses < 0)
+      ) {
+        fail(
+          `items.${itemId}.uses must be a non-negative integer or "infinite".`
+        );
+      }
+    }
+  }
+
   if (!level.tiles) fail('missing "tiles".');
   if (!(level.tiles.size > 0)) fail('tiles.size must be a positive number.');
   if (typeof level.tiles.map !== 'string') fail('tiles.map must be a string.');

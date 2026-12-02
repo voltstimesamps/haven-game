@@ -5,6 +5,10 @@
     "tile": { "col": 4, "row": 9.5 },
     "inputEnabled": true
   },
+  "items": {
+    "dynamite": { "uses": "infinite" },
+    "pogo": { "uses": "infinite" }
+  },
   "objects": {
     "chaseTrigger": {
       "tile": { "col": 72, "row": 1 },

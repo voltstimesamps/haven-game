@@ -12,6 +12,7 @@ import {
   drawChaser
 } from '../entities/chaser.js';
 import { followChaseCamera, snapCamera } from '../core/camera.js';
+import { createItemInventory } from '../core/itemInventory.js';
 
 import { getLevel, loadLevels } from './registry.js';
 import { toWorldPlacement, levelBottom } from './grid.js';
@@ -62,6 +63,7 @@ export async function loadLevel(levelId, game) {
 
   game.activeLevel = level;
   game.activeLevelId = level.id;
+  game.itemInventory = createItemInventory(level.items);
   game.chaseStarted = false;
 
   background(level.background);
@@ -75,7 +77,10 @@ export async function loadLevel(levelId, game) {
   game.player = createPlayer(toWorldPlacement(level, level.player));
   game.dynamite = createDynamite();
   game.pogo = createPogo();
-  game.selectedItem = 'dynamite';
+  game.selectedItem =
+    game.itemInventory
+      .getItemIds()
+      .find((itemId) => game.itemInventory.canUse(itemId)) ?? null;
   game.killY = levelBottom(level) + FALL_DEATH_MARGIN;
   snapCamera();
 
@@ -124,6 +129,7 @@ export function unloadLevel(game) {
   game.backdrop = null;
   game.activeLevel = null;
   game.activeLevelId = null;
+  game.itemInventory = null;
   game.chaseStarted = false;
 }
 
@@ -146,7 +152,8 @@ export function updateLevel(game) {
     game.dynamite,
     game.player,
     game.selectedItem === 'dynamite',
-    game.chaser
+    game.chaser,
+    game.itemInventory
   );
 
   if (exitStatus) {
@@ -157,7 +164,12 @@ export function updateLevel(game) {
 
   // update stuff that proposes velocity change before applying it
   updatePlayer(game.player);
-  updatePogo(game.pogo, game.player, game.selectedItem === 'pogo');
+  updatePogo(
+    game.pogo,
+    game.player,
+    game.selectedItem === 'pogo',
+    game.itemInventory
+  );
 
   const caught = updateChaser(game.chaser, game.player);
 
@@ -188,13 +200,20 @@ function updateItemSelection(game) {
     return;
   }
 
-  if (kb.presses('1')) {
+  const canUse = (itemId) => game.itemInventory?.canUse(itemId) ?? true;
+  const availableItems = ['dynamite', 'pogo'].filter(canUse);
+
+  if (!availableItems.includes(game.selectedItem)) {
+    game.selectedItem = availableItems[0] ?? null;
+  }
+
+  if (kb.presses('1') && canUse('dynamite')) {
     game.selectedItem = 'dynamite';
-  } else if (kb.presses('2')) {
+  } else if (kb.presses('2') && canUse('pogo')) {
     game.selectedItem = 'pogo';
-  } else if (kb.presses('q')) {
-    game.selectedItem =
-      game.selectedItem === 'dynamite' ? 'pogo' : 'dynamite';
+  } else if (kb.presses('q') && availableItems.length > 1) {
+    const currentIndex = availableItems.indexOf(game.selectedItem);
+    game.selectedItem = availableItems[(currentIndex + 1) % availableItems.length];
   }
 }
 

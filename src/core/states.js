@@ -210,7 +210,7 @@ const play = {
   hud() {
     drawLevelOverlay(game, !isPaused);
     drawHealth(game.player);
-    drawItems(game.selectedItem);
+    drawItems(game.selectedItem, game.itemInventory);
 
     if (game.chaseStarted) {
       hudText('CRAG INCOMING', 0, -height / 2 + 40);

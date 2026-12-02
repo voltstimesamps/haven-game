@@ -6,6 +6,7 @@ export const game = {
   player: null,
   dynamite: null,
   pogo: null,
+  itemInventory: null,
   chaser: null,
   selectedItem: 'dynamite',
   killY: Infinity,

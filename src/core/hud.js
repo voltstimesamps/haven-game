@@ -1,4 +1,5 @@
 // write text, icons, graphics that are locked to screen (don't exist in worldspace)
+import { INFINITE_USES } from './itemInventory.js';
 
 const HEART_SHEET = 'assets/animations/HealthRegen.png';
 const HEART_FRAMES = 14;
@@ -28,12 +29,12 @@ export function hudText(message, x, y, size = 24) {
 }
 
 // item bar: the selected item is highlighted.
-export function drawItems(selected) {
+export function drawItems(selected, itemInventory = null) {
   const left = -width / 2 + 24;
   const bottom = height / 2 - 28;
   const items = [
-    { key: '1', name: 'DYNAMITE', id: 'dynamite', usable: true },
-    { key: '2', name: 'POGO', id: 'pogo', usable: true }
+    { key: '1', name: 'DYNAMITE', id: 'dynamite' },
+    { key: '2', name: 'POGO', id: 'pogo' }
   ];
 
   push();
@@ -44,11 +45,17 @@ export function drawItems(selected) {
   let x = left;
 
   for (const item of items) {
-    const label = `[${item.key}] ${item.name}`;
+    const uses = itemInventory
+      ? itemInventory.getUses(item.id) ?? 0
+      : INFINITE_USES;
+    const infinite = uses === INFINITE_USES;
+    const usable = itemInventory ? itemInventory.canUse(item.id) : true;
+    const count = infinite ? '' : ` x${uses}`;
+    const label = `[${item.key}] ${item.name}${count}`;
 
-    if (item.id === selected) {
+    if (item.id === selected && usable) {
       fill('#FFD700');
-    } else if (item.usable) {
+    } else if (usable) {
       fill(255);
     } else {
       fill(150);
