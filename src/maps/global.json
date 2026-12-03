@@ -9,10 +9,13 @@
   "player": {
     "idleImage": "assets/animations/DanBlink.png",
     "idleFrames": 10,
+    "idleFrameSize": "192x192",
     "runImage": "assets/animations/DanRun.png",
     "runFrames": 12,
+    "runFrameSize": "192x192",
     "hurtImage": "assets/animations/DanHurt.png",
-    "hurtFrames": 14
+    "hurtFrames": 14,
+    "hurtFrameSize": "192x192"
   },
   "tiles": {
     "definitions": {

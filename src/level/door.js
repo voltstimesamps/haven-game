@@ -4,6 +4,9 @@ import { hash, tileCell, pickShade, shadedImage } from './shading.js';
 
 const DEFAULT_DOOR_SHEET = 'assets/animations/TileDoorOpenAnim.png';
 const TOTAL_FRAMES = 13;
+const DEFAULT_DOOR_COLUMNS = 4;
+// Square cells pad the door art with transparent horizontal margins.
+const DEFAULT_DOOR_CONTENT_WIDTH = 5 / 8;
 const OPEN_FRAME = 12;
 const CLOSED_FRAME = 1;
 const FRAME_DELAY = 2;
@@ -22,6 +25,8 @@ export function createEscapeDoor(settings, level) {
   door.color = 'green';
   door.sheetPath = settings.sheet || DEFAULT_DOOR_SHEET;
   door.totalFrames = settings.totalFrames || TOTAL_FRAMES;
+  door.sheetColumns =
+    settings.sheetColumns ?? (settings.sheet ? door.totalFrames : DEFAULT_DOOR_COLUMNS);
   door.openFrame = settings.openFrame ?? OPEN_FRAME;
   door.closedFrame = settings.closedFrame ?? CLOSED_FRAME;
   door.frameIndex = door.openFrame;
@@ -142,8 +147,17 @@ export function drawDoor(door) {
       tint(color(door.shade));
     }
 
-    const srcFrameW = sheet.width / door.totalFrames;
-    const sx = door.frameIndex * srcFrameW;
+    const columns = door.sheetColumns;
+    const rows = Math.ceil(door.totalFrames / columns);
+    const cellW = sheet.width / columns;
+    const srcFrameH = sheet.height / rows;
+    const srcFrameW =
+      door.sheetPath === DEFAULT_DOOR_SHEET
+        ? cellW * DEFAULT_DOOR_CONTENT_WIDTH
+        : cellW;
+    const paddingX = (cellW - srcFrameW) / 2;
+    const sx = (door.frameIndex % columns) * cellW + paddingX;
+    const sy = Math.floor(door.frameIndex / columns) * srcFrameH;
 
     imageMode(CENTER);
     image(
@@ -153,9 +167,9 @@ export function drawDoor(door) {
       door.w,
       door.h,
       sx,
-      0,
+      sy,
       srcFrameW,
-      sheet.height
+      srcFrameH
     );
   }
 

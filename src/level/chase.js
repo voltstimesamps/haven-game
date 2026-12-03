@@ -7,6 +7,10 @@ import { shakeCamera } from '../core/camera.js';
 import { openDoor } from './door.js';
 import { toWorldPlacement } from './grid.js';
 
+const CHASE_TRIGGER_FRAMES = 7;
+const CHASE_TRIGGER_FRAME_SIZE = '192x192';
+const CHASE_TRIGGER_ART_SCALE = 0.5;
+
 export function createChaseTrigger(settings) {
   const trigger = Sprite.withSensor(
     settings.x,
@@ -26,13 +30,14 @@ export function createChaseTrigger(settings) {
     .then((img) => {
       if (trigger.removed) return;
 
-      const frameCount = Math.max(1, Math.floor(img.width / 96));
-      trigger.lastFrame = frameCount - 1;
+      trigger.lastFrame = CHASE_TRIGGER_FRAMES - 1;
 
-      const ani = trigger.addAni('trigger', img, {
-        frameSize: 96,
-        frames: frameCount,
-      });
+      const ani = trigger.addAni(
+        'trigger',
+        img,
+        CHASE_TRIGGER_FRAMES,
+        CHASE_TRIGGER_FRAME_SIZE
+      );
 
       ani.looping = false;
       ani.frame = 0;
@@ -67,7 +72,21 @@ export function drawChaseTrigger(trigger) {
     }
   }
 
-  trigger.draw();
+  if (!trigger.ani) {
+    return;
+  }
+
+  push();
+  translate(trigger.x, trigger.y);
+  imageMode(CENTER);
+  animation(
+    trigger.ani,
+    0,
+    0,
+    trigger.w * CHASE_TRIGGER_ART_SCALE,
+    trigger.h * CHASE_TRIGGER_ART_SCALE
+  );
+  pop();
 }
 
 export function checkChaseTrigger(game) {

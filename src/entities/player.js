@@ -20,6 +20,7 @@ const MANTLE_FRONT_OFFSET = 3;
 const MANTLE_MIN_HEIGHT = 10;
 const MANTLE_MAX_HEIGHT = 30;
 const PLAYER_CORNER_RADIUS = 8;
+const PLAYER_ART_SCALE = 48 / 96;
 const GROUND_GRACE_SECONDS = 0.1;
 const GROUND_CHECK_UP = 8;
 const GROUND_CHECK_DOWN = 10;
@@ -39,16 +40,32 @@ export function createPlayer(playerSettings) {
     PLAYER_CORNER_RADIUS
   );
 
-  sprite.addAni('run', playerSettings.runImage, playerSettings.runFrames);
-  sprite.addAni('hurt', playerSettings.hurtImage, playerSettings.hurtFrames);
+  sprite.addAni(
+    'run',
+    playerSettings.runImage,
+    playerSettings.runFrames,
+    playerSettings.runFrameSize
+  );
+  sprite.addAni(
+    'hurt',
+    playerSettings.hurtImage,
+    playerSettings.hurtFrames,
+    playerSettings.hurtFrameSize
+  );
 
   sprite.anis.run.frameDelay = 4;
   sprite.anis.hurt.frameDelay = 2;
 
-  sprite.addAni('idle', playerSettings.idleImage, playerSettings.idleFrames)
+  sprite.addAni(
+    'idle',
+    playerSettings.idleImage,
+    playerSettings.idleFrames,
+    playerSettings.idleFrameSize
+  )
     .then(() => {
       sprite.idleReady = true;
       sprite.changeAni('idle');
+      sprite.ani.scale = PLAYER_ART_SCALE;
       sprite.ani.frameDelay = 12;
     });
 
@@ -56,6 +73,7 @@ export function createPlayer(playerSettings) {
   sprite.inputEnabled = playerSettings.inputEnabled;
   sprite.autoDirection = null; // null = normal player control; -1, 0, or 1 = cutscene override
   sprite.rotationLock = true;
+  sprite.anis.scale = PLAYER_ART_SCALE;
 
   // note, no physics friction because it allows dan to stick to walls. ground friction handled in updatePlayer.
   sprite.friction = 0;
@@ -145,7 +163,10 @@ function updateAnimation(player, direction, onGround) {
     return;
   }
 
-  player.anis.scale = { x: player.facing, y: 1 };
+  player.anis.scale = {
+    x: player.facing * PLAYER_ART_SCALE,
+    y: PLAYER_ART_SCALE
+  };
 
   if (player.hurtTimer > 0) {
     player.changeAni('hurt');

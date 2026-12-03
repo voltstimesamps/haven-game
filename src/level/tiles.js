@@ -3,6 +3,8 @@
 import { getMapRows, getMapColumns } from './grid.js';
 import { hash, tileCell, pickShade, shadedImage } from './shading.js';
 
+const TILE_ART_SCALE = 64 / 128;
+
 export function createTileGroups(level) {
   const { size, originX, originY, definitions, map } = level.tiles;
   const groups = [];
@@ -31,6 +33,7 @@ export function createTileGroups(level) {
     for (const tile of group) {
       tile.deleteColliders();
       tile.physicsEnabled = false;
+      tile.scale = TILE_ART_SCALE;
     }
 
     groups.push(group);
@@ -181,22 +184,26 @@ export function createBackdrop(level) {
 
 // backdrop isn't a sprite so it isn't auto drawn; we draw it ourselves to keep it below everything.
 // skips anything offscreen.
-export function drawBackdrop(backdrop, pad) {
+export function drawBackdrop(backdrop, tileSize) {
   if (!backdrop) {
     return;
   }
 
   imageMode(CENTER);
 
-  const halfW = width / 2 / camera.zoom + pad;
-  const halfH = height / 2 / camera.zoom + pad;
+  const halfW = width / 2 / camera.zoom + tileSize;
+  const halfH = height / 2 / camera.zoom + tileSize;
 
   for (const visual of backdrop) {
     if (
       Math.abs(visual.x - camera.x) < halfW &&
       Math.abs(visual.y - camera.y) < halfH
     ) {
-      visual.draw();
+      if (visual.img?.width > 0) {
+        tint(visual.tint);
+        image(visual.img, visual.x, visual.y, tileSize, tileSize);
+      }
     }
   }
+  noTint();
 }

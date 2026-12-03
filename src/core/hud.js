@@ -3,6 +3,9 @@ import { INFINITE_USES } from './itemInventory.js';
 
 const HEART_SHEET = 'assets/animations/HealthRegen.png';
 const HEART_FRAMES = 14;
+const HEART_FRAME_PIXELS = 192;
+const HEART_FRAME_SIZE = `${HEART_FRAME_PIXELS}x${HEART_FRAME_PIXELS}`;
+const HEART_RENDER_SCALE = 96 / HEART_FRAME_PIXELS;
 const HEART_SCALE = 1.25;
 
 let heart = null;
@@ -10,7 +13,7 @@ let heart = null;
 function getHeart() {
   if (!heart) {
     const visuals = new Visuals();
-    visuals.addAni('heart', HEART_SHEET, HEART_FRAMES);
+    visuals.addAni('heart', HEART_SHEET, HEART_FRAMES, HEART_FRAME_SIZE);
     visuals.ani.playing = false;
     heart = visuals.ani;
   }
@@ -113,7 +116,7 @@ export function drawHealth(player) {
   const latest = pulses[pulses.length - 1];
   const beat = latest ? Math.sin(((now - latest.born) / latest.duration) * Math.PI) * latest.urgency * 0.22 : 0;
 
-  scale(HEART_SCALE * (1 + beat));
+  scale(HEART_SCALE * HEART_RENDER_SCALE * (1 + beat));
   animation(ani, 0, 0);
   pop();
 }

@@ -10,11 +10,13 @@ import {
 import { knockbackChaser } from './chaser.js';
 import { playSound } from '../core/sound.js';
 
-// DynamiteExplode.png: spritesheet of 15 frames, 96x96 per frame
+// DynamiteExplode.png: 4x4 grid of 15 square frames
 //   0-7  lit stick, fuse burning down
 //   8-14 blast and smoke
 const SHEET = 'assets/animations/DynamiteExplode.png';
-const FRAME_SIZE = '96x96';
+const FRAME_PIXELS = 192;
+const FRAME_SIZE = `${FRAME_PIXELS}x${FRAME_PIXELS}`;
+const FRAME_RENDER_SCALE = 96 / FRAME_PIXELS;
 const FUSE_FRAMES = [0, 1, 2, 3, 4, 5, 6, 7];
 const BOOM_FRAMES = [8, 9, 10, 11, 12, 13, 14];
 
@@ -65,6 +67,7 @@ export function createDynamite() {
   group.draw = function () {
     push();
     rotate(ART_ANGLE_OFFSET);
+    scale(FRAME_RENDER_SCALE);
     animation(this.ani, 0, 0);
     pop();
   };
@@ -251,7 +254,7 @@ export function drawDynamite(dynamite, player, active = true) {
   for (const boom of dynamite.explosions) {
     push();
     translate(boom.x, boom.y);
-    scale(BOOM_SCALE);
+    scale(BOOM_SCALE * FRAME_RENDER_SCALE);
     animation(boom.ani, 0, 0);
     pop();
   }
@@ -268,6 +271,7 @@ export function drawDynamite(dynamite, player, active = true) {
     push();
     translate(dynamite.heldX, dynamite.heldY);
     rotate(renderAngle + ART_ANGLE_OFFSET);
+    scale(FRAME_RENDER_SCALE);
     animation(art.held, 0, 0);
     pop();
   }

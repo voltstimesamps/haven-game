@@ -20,13 +20,14 @@ const START_SPEED = 1;
 const MAX_SPEED = 4;
 const SPEED_GAIN_PER_SECOND = 0.2;
 
-const SPRITE_FRAME_W = 480;
-const SPRITE_FRAME_H = 473;
+const SPRITE_FRAME_W = 512;
+const SPRITE_FRAME_H = 512
 const SPRITE_FRAME_COUNT = 217;
 const SPRITE_SHEET_COLS = 15;
+const SPRITE_FRAME_ASPECT = 473 / 480;
 
 // how big is crag visually
-const VISUAL_SCALE = 3.0;
+const VISUAL_SCALE = 3;
 
 const BOB_AMPLITUDE = 5;
 const BOB_FREQUENCY = 8;
@@ -40,7 +41,7 @@ export function ensureChaserSheetLoaded() {
   }
 
   chaserSheetRequested = true;
-  const img = loadImage('assets/animations/CragE.png', (loaded) => {
+  const img = loadImage('assets/animations/CragAppear.png', (loaded) => {
     chaserSheet = loaded;
   });
 }
@@ -274,7 +275,7 @@ export function drawChaser(chaser, player) {
     : 0;
 
   const drawW = sprite.w * VISUAL_SCALE;
-  const drawH = drawW * (SPRITE_FRAME_H / SPRITE_FRAME_W);
+  const drawH = drawW * SPRITE_FRAME_ASPECT;
 
   push();
   translate(sprite.x, sprite.y + bobOffset);
