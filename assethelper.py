@@ -23,6 +23,8 @@ SUPPORTED_EXTENSIONS = {
     ".webp",
 }
 DEFAULT_MAX_TEXTURE = 8192
+DEFAULT_STATIC_MAX_SIZE = 1024
+DEFAULT_FRAME_SIZE = (192, 192)
 Resampling = Image.Resampling
 Color = Tuple[int, int, int]
 
@@ -259,7 +261,8 @@ def convert_image(
     crop: bool = True,
     max_texture: int = DEFAULT_MAX_TEXTURE,
     resampling: Image.Resampling = Resampling.NEAREST,
-    frame_size: Optional[tuple[int, int]] = None,
+    frame_size: Optional[tuple[int, int]] = DEFAULT_FRAME_SIZE,
+    static_max_size: int = DEFAULT_STATIC_MAX_SIZE,
     overwrite: bool = False,
 ) -> tuple[Image.Image, str]:
     """Convert one image, returning its output image and selected output mode."""
@@ -269,6 +272,8 @@ def convert_image(
         raise ValueError("tolerance must be between 0 and 255")
     if max_texture < 1:
         raise ValueError("maximum texture dimension must be positive")
+    if static_max_size < 1:
+        raise ValueError("maximum static image dimension must be positive")
     if columns is not None and columns < 1:
         raise ValueError("columns must be a positive integer")
     if frame_size is not None and (min(frame_size) < 1 or frame_size[0] != frame_size[1]):
@@ -294,7 +299,9 @@ def convert_image(
             if bounds is None:
                 raise ValueError("the image is fully transparent after background removal")
             image = image.crop(bounds)
-        output = _resize_if_needed(image, max_texture, resampling)
+        output = _resize_if_needed(
+            image, min(max_texture, static_max_size), resampling
+        )
     else:
         frames = _iter_processed_frames(
             input_path,
@@ -427,8 +434,22 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--frame-size",
         type=_parse_frame_size,
+        default=DEFAULT_FRAME_SIZE,
         metavar="SIZExSIZE",
-        help="fit each animation frame into this square transparent cell size",
+        help=(
+            "fit each animation frame into this square transparent cell size "
+            f"(default: {DEFAULT_FRAME_SIZE[0]}x{DEFAULT_FRAME_SIZE[1]})"
+        ),
+    )
+    parser.add_argument(
+        "--static-max-size",
+        type=int,
+        default=DEFAULT_STATIC_MAX_SIZE,
+        metavar="PIXELS",
+        help=(
+            "maximum width or height for still images "
+            f"(default: {DEFAULT_STATIC_MAX_SIZE})"
+        ),
     )
     parser.add_argument(
         "--resampling",
@@ -456,6 +477,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             parser.error("--tolerance must be between 0 and 255")
         if args.max_texture < 1:
             parser.error("--max-texture must be positive")
+        if args.static_max_size < 1:
+            parser.error("--static-max-size must be positive")
         resampling = {
             "nearest": Resampling.NEAREST,
             "bicubic": Resampling.BICUBIC,
@@ -488,6 +511,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     max_texture=args.max_texture,
                     resampling=resampling,
                     frame_size=args.frame_size,
+                    static_max_size=args.static_max_size,
                     overwrite=args.overwrite,
                 )
             except (OSError, ValueError) as error:
