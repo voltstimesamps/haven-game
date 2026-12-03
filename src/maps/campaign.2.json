@@ -7,7 +7,8 @@
   },
   "items": {
     "dynamite": { "uses": "infinite" },
-    "pogo": { "uses": "infinite" }
+    "pogo": { "uses": "infinite" },
+    "c4": { "uses": "infinite"}
   },
   "objects": {
     "chaseTrigger": {

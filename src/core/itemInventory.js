@@ -2,7 +2,8 @@ export const INFINITE_USES = 'infinite';
 
 const DEFAULT_ITEMS = {
   dynamite: { uses: INFINITE_USES },
-  pogo: { uses: INFINITE_USES }
+  pogo: { uses: INFINITE_USES },
+  c4: { uses: INFINITE_USES}
 };
 
 export function createItemInventory(items) {

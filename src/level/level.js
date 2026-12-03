@@ -5,6 +5,7 @@ import {
   deleteDynamite,
   drawDynamite
 } from '../entities/dynamite.js';
+import { createC4, updateC4, deleteC4, drawC4 } from '../entities/c4.js';
 import { createPogo, updatePogo, deletePogo, drawPogo } from '../entities/pogo.js';
 import {
   updateChaser,
@@ -76,6 +77,7 @@ export async function loadLevel(levelId, game) {
 
   game.player = createPlayer(toWorldPlacement(level, level.player));
   game.dynamite = createDynamite();
+  game.c4 = createC4(game.tileGroups);
   game.pogo = createPogo();
   game.selectedItem =
     game.itemInventory
@@ -115,6 +117,8 @@ export function unloadLevel(game) {
 
   deleteDynamite(game.dynamite);
   game.dynamite = null;
+  deleteC4(game.c4);
+  game.c4 = null;
   deletePogo(game.pogo);
   game.pogo = null;
 
@@ -152,6 +156,13 @@ export function updateLevel(game) {
     game.dynamite,
     game.player,
     game.selectedItem === 'dynamite',
+    game.chaser,
+    game.itemInventory
+  );
+  updateC4(
+    game.c4,
+    game.player,
+    game.selectedItem === 'c4',
     game.chaser,
     game.itemInventory
   );
@@ -194,26 +205,24 @@ export function updateLevel(game) {
   return 'continue';
 }
 
-// 1 = dynamite, 2 = pogo, Q = swap
+// number keys select by position, Q cycles to the next item
+const ITEMS = ['dynamite', 'pogo', 'c4'];
+
 function updateItemSelection(game) {
   if (!game.player?.inputEnabled) {
     return;
   }
 
-  const canUse = (itemId) => game.itemInventory?.canUse(itemId) ?? true;
-  const availableItems = ['dynamite', 'pogo'].filter(canUse);
-
-  if (!availableItems.includes(game.selectedItem)) {
-    game.selectedItem = availableItems[0] ?? null;
+  for (let i = 0; i < ITEMS.length; i++) {
+    if (kb.presses(String(i + 1))) {
+      game.selectedItem = ITEMS[i];
+      return;
+    }
   }
 
-  if (kb.presses('1') && canUse('dynamite')) {
-    game.selectedItem = 'dynamite';
-  } else if (kb.presses('2') && canUse('pogo')) {
-    game.selectedItem = 'pogo';
-  } else if (kb.presses('q') && availableItems.length > 1) {
-    const currentIndex = availableItems.indexOf(game.selectedItem);
-    game.selectedItem = availableItems[(currentIndex + 1) % availableItems.length];
+  if (kb.presses('q')) {
+    const current = ITEMS.indexOf(game.selectedItem);
+    game.selectedItem = ITEMS[(current + 1) % ITEMS.length];
   }
 }
 
@@ -246,6 +255,7 @@ export function drawLevelOverlay(game, cursorActive = true) {
   camera.on();
   drawReferenceCursor(game.selectedItem, game.player, cursorActive);
   drawDynamite(game.dynamite, game.player, game.selectedItem === 'dynamite');
+  drawC4(game.c4, game.player, game.selectedItem === 'c4');
   drawPogo(game.pogo, game.player, game.selectedItem === 'pogo');
   drawChaser(game.chaser, game.player);
   camera.off();

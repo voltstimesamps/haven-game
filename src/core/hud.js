@@ -37,7 +37,8 @@ export function drawItems(selected, itemInventory = null) {
   const bottom = height / 2 - 28;
   const items = [
     { key: '1', name: 'DYNAMITE', id: 'dynamite' },
-    { key: '2', name: 'POGO', id: 'pogo' }
+    { key: '2', name: 'POGO', id: 'pogo' },
+    { key: '3', name: 'C4', id: 'c4'}
   ];
 
   push();

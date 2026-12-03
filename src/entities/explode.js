@@ -10,6 +10,13 @@ export const standardDynamite = {
   upwardBias: 0.3
 };
 
+export const c4Blast = {
+  blastRadius: 250,
+  force: 24,
+  damage: 40,
+  upwardBias: 0.3
+};
+
 // how far apart the side rays are, as a fraction of the player's half-size.
 const RAY_SPREAD = 0.8;
 

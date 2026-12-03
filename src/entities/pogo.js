@@ -44,7 +44,9 @@ export function updatePogo(pogo, player, active, itemInventory = null) {
     return;
   }
 
-  const usable = active && (!itemInventory || itemInventory.canUse('pogo'));
+  // drawPogo hides the stick when out of uses
+  pogo.itemAvailable = !itemInventory || itemInventory.canUse('pogo');
+  const usable = active && pogo.itemAvailable;
   updateHeldItem(pogo, player, usable);
 
   pogo.cooldown = Math.max(0, pogo.cooldown - FRAME_SECONDS);
@@ -111,7 +113,8 @@ function bounce(pogo, player, pushX, pushY) {
 
 // placeholder for the art. we need to keep this around as an unlockable or something
 export function drawPogo(pogo, player, active) {
-  if (!pogo || !player?.inputEnabled || !active) {
+  // out of uses: updateHeldItem stops moving worldX/worldY, so don't draw it frozen there.
+  if (!pogo || !player?.inputEnabled || !active || !pogo.itemAvailable) {
     return;
   }
 

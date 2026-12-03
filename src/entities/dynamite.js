@@ -116,6 +116,7 @@ export function updateDynamite(
   }
 
   const itemAvailable = !itemInventory || itemInventory.canUse('dynamite');
+  dynamite.itemAvailable = itemAvailable; // drawDynamite hides the held stick when out of uses
   updateHeldItem(dynamite, player, active && itemAvailable);
 
   dynamite.heldX = dynamite.worldX;
@@ -260,8 +261,10 @@ export function drawDynamite(dynamite, player, active = true) {
   }
 
   // art.held.length is 0 until the sheet has loaded.
+  // out of uses: updateHeldItem stops moving heldX/heldY, so don't draw it frozen there.
   if (
     active &&
+    dynamite.itemAvailable &&
     player?.inputEnabled &&
     dynamite.cooldown <= 0 &&
     art.held.length

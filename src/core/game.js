@@ -5,6 +5,7 @@ export const game = {
   backdrop: null,
   player: null,
   dynamite: null,
+  c4: null,
   pogo: null,
   itemInventory: null,
   chaser: null,
