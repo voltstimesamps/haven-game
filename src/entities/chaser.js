@@ -19,31 +19,50 @@ const STUN_SECONDS = 1.5;
 const START_SPEED = 1;
 const MAX_SPEED = 4;
 const SPEED_GAIN_PER_SECOND = 0.2;
+const ANIMATION_FRAME_DELAY = 4;
 
-const SPRITE_FRAME_W = 512;
-const SPRITE_FRAME_H = 512
-const SPRITE_FRAME_COUNT = 217;
-const SPRITE_SHEET_COLS = 15;
-const SPRITE_FRAME_ASPECT = 473 / 480;
-
-// how big is crag visually
+const SPRITE_FRAME_ASPECT = 1;
 const VISUAL_SCALE = 3;
 
-const BOB_AMPLITUDE = 5;
-const BOB_FREQUENCY = 8;
+const CHASER_SHEETS = {
+  appear: {
+    path: 'assets/animations/CragAppear.png',
+    frameSize: 512,
+    frameCount: 217,
+    columns: 15
+  },
+  move: {
+    path: 'assets/animations/CragMove.png',
+    frameSize: 512,
+    frameCount: 12,
+    columns: 4
+  },
+  hurt: {
+    path: 'assets/animations/CragHurt.png',
+    frameSize: 512,
+    frameCount: 20,
+    columns: 5
+  }
+};
 
-let chaserSheet = null;
-let chaserSheetRequested = false;
+const chaserSheets = {
+  appear: null,
+  move: null,
+  hurt: null
+};
+let chaserSheetsRequested = false;
 
 export function ensureChaserSheetLoaded() {
-  if (chaserSheetRequested) {
+  if (chaserSheetsRequested) {
     return;
   }
 
-  chaserSheetRequested = true;
-  const img = loadImage('assets/animations/CragAppear.png', (loaded) => {
-    chaserSheet = loaded;
-  });
+  chaserSheetsRequested = true;
+  for (const [name, settings] of Object.entries(CHASER_SHEETS)) {
+    loadImage(settings.path, (loaded) => {
+      chaserSheets[name] = loaded;
+    });
+  }
 }
 
 export function createChaser(settings) {
@@ -66,6 +85,7 @@ export function createChaser(settings) {
     particles: [],
     particleEmitTimer: 0,
     stunRemaining: 0,
+    hurtElapsed: 0,
     age: 0,
     chaseTime: 0,
     facingLeft: false
@@ -105,6 +125,7 @@ export function updateChaser(chaser, player) {
       0,
       chaser.stunRemaining - FRAME_SECONDS
     );
+    chaser.hurtElapsed += FRAME_SECONDS;
     sprite.vel.x *= 0.9;
     sprite.vel.y *= 0.9;
     emitActiveParticles(chaser);
@@ -237,6 +258,9 @@ export function knockbackChaser(chaser, blastX, blastY) {
 
   sprite.vel.x += (dx / length) * impulse;
   sprite.vel.y += (dy / length) * impulse - impulse * 0.35;
+  if (chaser.stunRemaining <= 0) {
+    chaser.hurtElapsed = 0;
+  }
   chaser.stunRemaining = Math.max(
     chaser.stunRemaining,
     STUN_SECONDS * strength
@@ -248,51 +272,60 @@ export function drawChaser(chaser, player) {
     return;
   }
 
-  if (!chaserSheet || !chaserSheet.width) {
+  const intro = chaser.introRemaining > 0;
+  const hurt = chaser.stunRemaining > 0;
+  const requestedSheet = intro ? 'appear' : hurt ? 'hurt' : 'move';
+  const sheetName = chaserSheets[requestedSheet]?.width
+    ? requestedSheet
+    : 'appear';
+  const sheet = chaserSheets[sheetName];
+  if (!sheet?.width) {
     return;
   }
 
   const sprite = chaser.sprite;
-  const cinematic = chaser.introRemaining > 0;
+  const settings = CHASER_SHEETS[sheetName];
+  let frameIndex;
 
-  const progress = cinematic
-    ? 1 - chaser.introRemaining / CINEMATIC_SECONDS
-    : 1;
-  const frameIndex = Math.min(
-    SPRITE_FRAME_COUNT - 1,
-    Math.max(0, Math.floor(progress * SPRITE_FRAME_COUNT))
-  );
+  if (sheetName === 'appear') {
+    const progress = intro
+      ? 1 - chaser.introRemaining / CINEMATIC_SECONDS
+      : 1;
+    frameIndex = Math.min(
+      settings.frameCount - 1,
+      Math.max(0, Math.floor(progress * settings.frameCount))
+    );
+  } else {
+    const elapsed = sheetName === 'hurt' ? chaser.hurtElapsed : chaser.chaseTime;
+    frameIndex =
+      Math.floor(elapsed / (FRAME_SECONDS * ANIMATION_FRAME_DELAY)) %
+      settings.frameCount;
+  }
 
-  const col = frameIndex % SPRITE_SHEET_COLS;
-  const row = Math.floor(frameIndex / SPRITE_SHEET_COLS);
-  const sx = col * SPRITE_FRAME_W;
-  const sy = row * SPRITE_FRAME_H;
-
-  // bounce only when actively chasing
-  const isChasing = !cinematic && chaser.stunRemaining <= 0;
-  const bobOffset = isChasing
-    ? Math.sin(chaser.chaseTime * BOB_FREQUENCY) * BOB_AMPLITUDE
-    : 0;
+  const col = frameIndex % settings.columns;
+  const row = Math.floor(frameIndex / settings.columns);
+  const sx = col * settings.frameSize;
+  const sy = row * settings.frameSize;
 
   const drawW = sprite.w * VISUAL_SCALE;
   const drawH = drawW * SPRITE_FRAME_ASPECT;
 
   push();
-  translate(sprite.x, sprite.y + bobOffset);
+  translate(sprite.x, sprite.y);
   if (!chaser.facingLeft) {
     scale(-1, 1);
   }
   imageMode(CENTER);
   image(
-    chaserSheet,
+    sheet,
     0,
     0,
     drawW,
     drawH,
     sx,
     sy,
-    SPRITE_FRAME_W,
-    SPRITE_FRAME_H
+    settings.frameSize,
+    settings.frameSize
   );
   pop();
 }
