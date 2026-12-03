@@ -9,7 +9,7 @@ import { toWorldPlacement } from './grid.js';
 
 const CHASE_TRIGGER_FRAMES = 7;
 const CHASE_TRIGGER_FRAME_SIZE = '192x192';
-const CHASE_TRIGGER_ART_SCALE = 0.5;
+const CHASE_TRIGGER_ART_SCALE = 1;
 
 export function createChaseTrigger(settings) {
   const trigger = Sprite.withSensor(

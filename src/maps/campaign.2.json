@@ -12,7 +12,7 @@
   "objects": {
     "chaseTrigger": {
       "tile": { "col": 72, "row": 1 },
-      "widthTiles": 1,
+      "widthTiles": 1.5,
       "heightTiles": 1.5
     },
     "chaser": {
