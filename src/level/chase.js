@@ -22,6 +22,7 @@ export function createChaseTrigger(settings) {
 
   trigger.debug = false;
   trigger.ignoreRays = true;
+  trigger.autoDraw = false;
   trigger.visible = false;
   trigger.triggered = false;
   trigger.lastFrame = 0;
