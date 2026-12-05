@@ -1,10 +1,26 @@
 export const INFINITE_USES = 'infinite';
 
-const DEFAULT_ITEMS = {
-  dynamite: { uses: INFINITE_USES },
-  pogo: { uses: INFINITE_USES },
-  c4: { uses: INFINITE_USES}
-};
+// every item in the game, in slot order. key is the number key that selects it.
+export const ITEM_DEFS = [
+  { id: 'dynamite', key: '1', label: 'DYNAMITE' },
+  { id: 'pogo', key: '2', label: 'POGO' },
+  { id: 'c4', key: '3', label: 'C4' }
+];
+
+// levels without an "items" block get every item with infinite uses
+const DEFAULT_ITEMS = Object.fromEntries(
+  ITEM_DEFS.map((def) => [def.id, { uses: INFINITE_USES }])
+);
+
+// the defs this inventory actually has, in slot order
+export function getAvailableItems(inventory) {
+  if (!inventory) {
+    return [];
+  }
+
+  const owned = inventory.getItemIds();
+  return ITEM_DEFS.filter((def) => owned.includes(def.id));
+}
 
 export function createItemInventory(items) {
   const usesByItem = new Map(

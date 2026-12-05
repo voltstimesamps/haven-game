@@ -7,7 +7,7 @@ import {
 } from '../level/level.js';
 import { getLevelGroup, getMenuGui } from '../level/registry.js';
 
-import { hudText, drawHealth, drawItems } from './hud.js';
+import { hudText, drawHealth, drawInventory } from './hud.js';
 import {
   formatClock,
   tickClock,
@@ -210,7 +210,7 @@ const play = {
   hud() {
     drawLevelOverlay(game, !isPaused);
     drawHealth(game.player);
-    drawItems(game.selectedItem, game.itemInventory);
+    drawInventory(game.selectedItem, game.itemInventory);
 
     if (game.chaseStarted) {
       hudText('CRAG INCOMING', 0, -height / 2 + 40);
