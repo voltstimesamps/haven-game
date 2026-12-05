@@ -6,9 +6,9 @@
     "inputEnabled": true
   },
   "items": {
-    "dynamite": { "uses": 0 },
+    "dynamite": { "uses": "infinite" },
     "pogo": { "uses": "infinite" },
-    "c4": { "uses": 0 }
+    "c4": { "uses": "infinite"}
   },
   "objects": {
     "chaseTrigger": {
