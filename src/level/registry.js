@@ -13,7 +13,10 @@ const LEVELS_DIR = new URL('../maps/', import.meta.url);
 const LEVEL_IDS = [
   'menu',
   'campaign.1',
-  'campaign.2'
+  'campaign.2',
+  'campaign.3',
+  'campaign.4',
+  'campaign.5'
 ];
 
 let globalConfig = {};

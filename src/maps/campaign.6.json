@@ -1,0 +1,55 @@
+{
+  "intro": "door",
+  "irisIn": true,
+  "player": {
+    "tile": { "col": 4, "row": 9.5 },
+    "inputEnabled": true
+  },
+  "items": {
+    "dynamite": { "uses": "infinite" },
+    "pogo": { "uses": "infinite" },
+    "c4": { "uses": "infinite"}
+  },
+  "objects": {
+    "chaseTrigger": {
+      "tile": { "col": 72, "row": 1 },
+      "widthTiles": 1.5,
+      "heightTiles": 1.5
+    },
+    "chaser": {
+      "tile": { "col": 78, "row": 0 },
+      "widthTiles": 1.25,
+      "heightTiles": 1.75
+    },
+    "escapeDoor": {
+      "tile": { "col": 2, "row": 9.5 },
+      "widthTiles": 1,
+      "heightTiles": 2,
+      "openImage": null,
+      "closeImage": null
+    }
+  },
+  "signs": [
+    { "tile": { "col": 12, "row": 10 }, "text": "this one requires precision, it is doable!" }
+  ],
+  "tiles": {
+    "size": 32,
+    "originX": 0,
+    "originY": 0,
+    "map": [
+      "       ##############################################################                 ",
+      "       #                                                            #                 ",
+      "       #                                                            ######            ",
+      "       #                                                            #                 ",
+      "       #                                                            #           ====  ",
+      "       #                                                            #                 ",
+      "       #                                                            #                 ",
+      "       #                                                            #====             ",
+      "########                                                            #                 ",
+      "                    ####                                                              ",
+      "                                                  #                       ======      ",
+      "#########################             =======  ####         ###########               ",
+      "########################                     ####        ###########                =="
+    ]
+  }
+}
