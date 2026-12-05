@@ -13,7 +13,10 @@ import {
   drawChaser
 } from '../entities/chaser.js';
 import { followChaseCamera, snapCamera } from '../core/camera.js';
-import { createItemInventory } from '../core/itemInventory.js';
+import {
+  createItemInventory,
+  getAvailableItems
+} from '../core/itemInventory.js';
 
 import { getLevel, loadLevels } from './registry.js';
 import { toWorldPlacement, levelBottom } from './grid.js';
@@ -205,24 +208,37 @@ export function updateLevel(game) {
   return 'continue';
 }
 
-// number keys select by position, Q cycles to the next item
-const ITEMS = ['dynamite', 'pogo', 'c4'];
-
+// each item has a fixed number key; keys for items the level doesn't have do nothing.
+// Q cycles to the next item that still has uses.
 function updateItemSelection(game) {
   if (!game.player?.inputEnabled) {
     return;
   }
 
-  for (let i = 0; i < ITEMS.length; i++) {
-    if (kb.presses(String(i + 1))) {
-      game.selectedItem = ITEMS[i];
+  const available = getAvailableItems(game.itemInventory);
+  if (available.length === 0) {
+    return;
+  }
+
+  for (const def of available) {
+    if (kb.presses(def.key)) {
+      game.selectedItem = def.id;
       return;
     }
   }
 
   if (kb.presses('q')) {
-    const current = ITEMS.indexOf(game.selectedItem);
-    game.selectedItem = ITEMS[(current + 1) % ITEMS.length];
+    // walk forward from the current slot (wrapping) to the next usable item.
+    // if nothing selected, current is -1 so the walk starts at slot 0.
+    const current = available.findIndex((def) => def.id === game.selectedItem);
+
+    for (let step = 1; step <= available.length; step++) {
+      const next = available[(current + step) % available.length];
+      if (game.itemInventory.canUse(next.id)) {
+        game.selectedItem = next.id;
+        return;
+      }
+    }
   }
 }
 

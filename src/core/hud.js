@@ -1,5 +1,5 @@
 // write text, icons, graphics that are locked to screen (don't exist in worldspace)
-import { INFINITE_USES } from './itemInventory.js';
+import { INFINITE_USES, getAvailableItems } from './itemInventory.js';
 
 const HEART_SHEET = 'assets/animations/HealthRegen.png';
 const HEART_FRAMES = 14;
@@ -7,8 +7,122 @@ const HEART_FRAME_PIXELS = 192;
 const HEART_FRAME_SIZE = `${HEART_FRAME_PIXELS}x${HEART_FRAME_PIXELS}`;
 const HEART_RENDER_SCALE = 96 / HEART_FRAME_PIXELS;
 const HEART_SCALE = 1.25;
-
 let heart = null;
+
+const SLOT_SIZE = 88;
+const SLOT_GAP = 12;
+const BAR_MARGIN = 24;
+const SLOT_PAD = 8;
+const SELECTED_SCALE = 1.1;
+const FLASH_MS = 250;
+let lastUses = {};
+let flashes = {};
+let trackedInventory = null;
+
+// slot bar, bottom center. items the level doesn't define are hidden.
+export function drawInventory(selectedId, inventory) {
+  if (!inventory) {
+    return;
+  }
+
+  // new level = new inventory object, so drop old counts and flashes
+  if (inventory !== trackedInventory) {
+    trackedInventory = inventory;
+    lastUses = {};
+    flashes = {};
+  }
+
+  const slots = getAvailableItems(inventory);
+  if (slots.length === 0) {
+    return;
+  }
+
+  const totalW = slots.length * SLOT_SIZE + (slots.length - 1) * SLOT_GAP;
+  const originX = -totalW / 2;
+  const y = height / 2 - BAR_MARGIN - SLOT_SIZE / 2;
+  const half = SLOT_SIZE / 2;
+  const now = millis();
+
+  push();
+  colorMode(RGB, 255);
+  rectMode(CENTER);
+  textFont('Trykker-Regular');
+
+  slots.forEach((def, i) => {
+    const x = originX + i * (SLOT_SIZE + SLOT_GAP) + half;
+    const uses = inventory.getUses(def.id);
+    const usable = inventory.canUse(def.id);
+    const selected = def.id === selectedId;
+
+    // a count change since last frame means an item was consumed or added
+    if (def.id in lastUses && uses !== lastUses[def.id]) {
+      flashes[def.id] = now;
+    }
+    lastUses[def.id] = uses;
+
+    push();
+    translate(x, y);
+    if (selected) {
+      scale(SELECTED_SCALE);
+    }
+
+    // frame
+    fill(0, 0, 0, 150);
+    if (selected) {
+      stroke('#FFD700');
+      strokeWeight(3);
+    } else {
+      stroke(usable ? 255 : 120);
+      strokeWeight(1.5);
+    }
+    rect(0, 0, SLOT_SIZE, SLOT_SIZE, 8);
+
+    noStroke();
+
+    // label word (placeholder for icon art)
+    fill(usable ? 255 : 120);
+    textSize(14);
+    textAlign(CENTER, CENTER);
+    text(def.label, 0, 0);
+
+    // key hint, top-left
+    fill(usable ? 200 : 110);
+    textSize(11);
+    textAlign(LEFT, TOP);
+    text(def.key, -half + SLOT_PAD, -half + SLOT_PAD);
+
+    // count badge, bottom-right (font has no ∞ glyph)
+    const badge = uses === INFINITE_USES ? 'INF' : String(uses);
+    if (uses === 0) {
+      fill(230, 60, 60);
+    } else {
+      fill(usable ? 255 : 120);
+    }
+    textAlign(RIGHT, BOTTOM);
+    text(badge, half - SLOT_PAD, half - SLOT_PAD);
+
+    // consumption flash
+    const flashStart = flashes[def.id];
+    if (flashStart !== undefined) {
+      const t = (now - flashStart) / FLASH_MS;
+      if (t < 1) {
+        fill(255, 255, 255, (1 - t) * 120);
+        rect(0, 0, SLOT_SIZE, SLOT_SIZE, 8);
+      } else {
+        delete flashes[def.id];
+      }
+    }
+
+    pop();
+  });
+
+  // swap hint past the last slot
+  fill(200);
+  textSize(14);
+  textAlign(LEFT, CENTER);
+  text('Q to swap', originX + totalW + SLOT_GAP * 1.5, y);
+  pop();
+}
 
 function getHeart() {
   if (!heart) {
@@ -29,51 +143,6 @@ export function hudText(message, x, y, size = 24) {
   textAlign(CENTER, CENTER);
   textFont('Trykker-Regular');
   text(message, x, y);
-  pop();
-}
-
-// item bar: the selected item is highlighted.
-export function drawItems(selected, itemInventory = null) {
-  const left = -width / 2 + 24;
-  const bottom = height / 2 - 28;
-  const items = [
-    { key: '1', name: 'DYNAMITE', id: 'dynamite' },
-    { key: '2', name: 'POGO', id: 'pogo' },
-    { key: '3', name: 'C4', id: 'c4'}
-  ];
-
-  push();
-  textSize(18);
-  textAlign(LEFT, CENTER);
-  noStroke();
-
-  let x = left;
-
-  for (const item of items) {
-    const uses = itemInventory
-      ? itemInventory.getUses(item.id) ?? 0
-      : INFINITE_USES;
-    const infinite = uses === INFINITE_USES;
-    const usable = itemInventory ? itemInventory.canUse(item.id) : true;
-    const count = infinite ? '' : ` x${uses}`;
-    const label = `[${item.key}] ${item.name}${count}`;
-
-    if (item.id === selected && usable) {
-      fill('#FFD700');
-    } else if (usable) {
-      fill(255);
-    } else {
-      fill(150);
-    }
-    textFont('Trykker-Regular');
-    text(label, x, bottom);
-    x += textWidth(label) + 28;
-  }
-
-  fill(200);
-  textSize(14);
-  textFont('Trykker-Regular');
-  text('Q to swap', x, bottom);
   pop();
 }
 
