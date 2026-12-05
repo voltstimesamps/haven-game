@@ -266,8 +266,9 @@ export function drawLevelOverlay(game, cursorActive = true) {
 function drawSigns(level) {
   push();
   textAlign(CENTER, CENTER);
-  textSize(9);
-  fill(232, 214, 184);
+  textSize(12);
+  fill('#bda782');
+  textFont('augiepixel');
   noStroke();
 
   for (const sign of level.signs) {

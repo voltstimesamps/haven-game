@@ -15,6 +15,8 @@ import {
 
 // No size = fill the browser window.
 await Canvas();
+await loadFont('assets/augiepixel-msdf.json');
+await loadFont('assets/Trykker-Regular-msdf.json');
 fitCameraToCanvas();
 installCrashRecovery(() => setState('menu'));
 

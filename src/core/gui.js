@@ -198,7 +198,7 @@ export function drawPanel({
   push();
   rectMode(CENTER);
   textAlign(CENTER, CENTER);
-  textFont(font);
+  textFont('Trykker-Regular');
 
   drawingContext.globalAlpha = panelAlpha;
   fill(panelBg);
@@ -212,6 +212,7 @@ export function drawPanel({
     noStroke();
     fill(header);
     textSize(24);
+    textFont('Trykker-Regular');
     text(title, px, y - h / 2 + 26);
   }
 
@@ -219,6 +220,7 @@ export function drawPanel({
     noStroke();
     fill(textMuted);
     textSize(12);
+    textFont('Trykker-Regular');
     text(subtitle, px, y - h / 2 + 48);
   }
 
@@ -253,6 +255,7 @@ export function drawButtons(buttons, focusState = null) {
       noStroke();
       fill(textMuted);
       textSize(9);
+      textFont('Trykker-Regular');
       text(btn.badge, btn.x + btn.width / 2 - 20, btn.y - btn.height / 2);
     }
 
@@ -261,12 +264,15 @@ export function drawButtons(buttons, focusState = null) {
 
     if (btn.subtext) {
       textSize(15);
+      textFont('Trykker-Regular');
       text(btn.text, btn.x, btn.y - 6);
       fill(palette.subtext);
       textSize(10);
+      textFont('Trykker-Regular');
       text(btn.subtext, btn.x, btn.y + 8);
     } else {
       textSize(16);
+      textFont('Trykker-Regular');
       text(btn.text, btn.x, btn.y);
     }
   });

@@ -27,6 +27,7 @@ export function hudText(message, x, y, size = 24) {
   noStroke();
   textSize(size);
   textAlign(CENTER, CENTER);
+  textFont('Trykker-Regular');
   text(message, x, y);
   pop();
 }
@@ -64,13 +65,14 @@ export function drawItems(selected, itemInventory = null) {
     } else {
       fill(150);
     }
-
+    textFont('Trykker-Regular');
     text(label, x, bottom);
     x += textWidth(label) + 28;
   }
 
   fill(200);
   textSize(14);
+  textFont('Trykker-Regular');
   text('Q to swap', x, bottom);
   pop();
 }
