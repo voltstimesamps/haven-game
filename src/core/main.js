@@ -13,6 +13,9 @@ import {
   isCrashed
 } from './crash.js';
 
+// Force WebGPU's preferred canvas format to bgra8unorm which is hardcoded for frame textures
+navigator.gpu && (navigator.gpu.getPreferredCanvasFormat = () => 'bgra8unorm');
+
 // No size = fill the browser window.
 await Canvas();
 await loadFont('assets/augiepixel-msdf.json');
