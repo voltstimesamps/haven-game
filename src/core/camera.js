@@ -1,4 +1,4 @@
-const VIEW_HEIGHT = 360; // how many world pixels tall view should be, irrespective of window size. basically zoom level.
+const VIEW_HEIGHT = 400; // how many world pixels tall view should be, irrespective of window size. basically zoom level.
 
 const FOLLOW_SPEED = 0.15; // how quickly the camera catches up to its target each frame
 const CHASE_LOOKAHEAD = 0.35;
