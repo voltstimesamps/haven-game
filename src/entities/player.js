@@ -21,6 +21,10 @@ const MANTLE_MIN_HEIGHT = 10;
 const MANTLE_MAX_HEIGHT = 30;
 const PLAYER_CORNER_RADIUS = 8;
 const PLAYER_ART_SCALE = 48 / 96;
+const POGO_RUN_IMAGE = 'assets/animations/PogoRun.png';
+const POGO_RUN_FRAMES = 12;
+const POGO_RUN_FRAME_SIZE = [836, 836];
+const POGO_RUN_SCALE = 96 / 836;
 const GROUND_GRACE_SECONDS = 0.1;
 const GROUND_CHECK_UP = 8;
 const GROUND_CHECK_DOWN = 10;
@@ -47,6 +51,12 @@ export function createPlayer(playerSettings) {
     playerSettings.runFrameSize
   );
   sprite.addAni(
+    'pogoRun',
+    POGO_RUN_IMAGE,
+    POGO_RUN_FRAMES,
+    POGO_RUN_FRAME_SIZE
+  );
+  sprite.addAni(
     'hurt',
     playerSettings.hurtImage,
     playerSettings.hurtFrames,
@@ -54,14 +64,16 @@ export function createPlayer(playerSettings) {
   );
 
   sprite.anis.run.frameDelay = 4;
+  sprite.anis.pogoRun.frameDelay = 4;
   sprite.anis.hurt.frameDelay = 2;
 
-  sprite.addAni(
-    'idle',
-    playerSettings.idleImage,
-    playerSettings.idleFrames,
-    playerSettings.idleFrameSize
-  )
+  sprite
+    .addAni(
+      'idle',
+      playerSettings.idleImage,
+      playerSettings.idleFrames,
+      playerSettings.idleFrameSize
+    )
     .then(() => {
       sprite.idleReady = true;
       sprite.changeAni('idle');
@@ -80,6 +92,7 @@ export function createPlayer(playerSettings) {
   sprite.bounciness = 0;
 
   sprite.facing = 1;
+  sprite.holdingPogo = false;
   sprite.health = MAX_HEALTH;
   sprite.maxHealth = MAX_HEALTH;
   sprite.hurtTimer = 0;
@@ -163,27 +176,38 @@ function updateAnimation(player, direction, onGround) {
     return;
   }
 
-  player.anis.scale = {
-    x: player.facing * PLAYER_ART_SCALE,
-    y: PLAYER_ART_SCALE
-  };
+  const runAni = player.holdingPogo ? 'pogoRun' : 'run';
+  const runScale = player.holdingPogo ? POGO_RUN_SCALE : PLAYER_ART_SCALE;
 
   if (player.hurtTimer > 0) {
     player.changeAni('hurt');
+    player.ani.scale = {
+      x: player.facing * PLAYER_ART_SCALE,
+      y: PLAYER_ART_SCALE
+    };
     player.ani.play();
   } else if (!onGround && player.wasRunningOnGround) {
-    player.changeAni('run');
+    player.changeAni(runAni);
+    player.ani.scale = {
+      x: player.facing * runScale,
+      y: runScale
+    };
     player.ani.stop();
-    player.ani.frame = player.anis.run.length - 1;
+    player.ani.frame = player.anis[runAni].length - 1;
   } else if (direction !== 0 && onGround) {
-    player.changeAni('run');
+    player.changeAni(runAni);
+    player.ani.scale = {
+      x: player.facing * runScale,
+      y: runScale
+    };
     player.ani.play();
   } else {
-
-    if (player.idleReady) {
-      player.changeAni('idle');
-      player.ani.play();
-    }
+    player.changeAni('idle');
+    player.ani.scale = {
+      x: player.facing * PLAYER_ART_SCALE,
+      y: PLAYER_ART_SCALE
+    };
+    player.ani.play();
   }
 }
 

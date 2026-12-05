@@ -8,6 +8,10 @@ import {
 
 // launches dan in opposite direction it is facing when it touches the ground
 
+const POGO_IMAGE = 'assets/PogoArms.png';
+const ART_SCALE = 0.06; // Adjust to match in-game pixel size
+const ART_ANGLE_OFFSET = -45;
+
 const LENGTH = 46; // Dan's center to the bounce collider, px (feet are at 24)
 const STICK_THICKNESS = 6;
 const STICK_START = 16;
@@ -16,12 +20,28 @@ const BOUNCE_RESTITUTION = 1.25; // what percent of velocity can pogo reflect
 const COOLDOWN_SECONDS = 0.15; // stops one landing counting as two bounces
 const EQUIP_COOLDOWN_SECONDS = 0.15; // brief lockout when switching to the pogo stick
 const FRAME_SECONDS = 1 / 60;
+var ANCHOR_OFFSET = 20;
+
+var pogoText = false;
+
+let pogoImg = null;
+
+function getArt() {
+  if (!pogoImg) {
+    pogoImg = loadImage(POGO_IMAGE);
+  }
+
+  return pogoImg;
+}
 
 export function createPogo() {
+  getArt();
+
   return initHeldItem(
     {
       touching: false,
       wasActive: false,
+      itemAvailable: true,
       cooldown: 0
     },
     {
@@ -44,9 +64,13 @@ export function updatePogo(pogo, player, active, itemInventory = null) {
     return;
   }
 
-  // drawPogo hides the stick when out of uses
-  pogo.itemAvailable = !itemInventory || itemInventory.canUse('pogo');
-  const usable = active && pogo.itemAvailable;
+  if (kb.presses('p')) {
+  pogoText = true;
+  }
+
+  const usable = active && (!itemInventory || itemInventory.canUse('pogo'));
+  pogo.itemAvailable = usable;
+  player.holdingPogo = usable;
   updateHeldItem(pogo, player, usable);
 
   pogo.cooldown = Math.max(0, pogo.cooldown - FRAME_SECONDS);
@@ -111,7 +135,6 @@ function bounce(pogo, player, pushX, pushY) {
   return false;
 }
 
-// placeholder for the art. we need to keep this around as an unlockable or something
 export function drawPogo(pogo, player, active) {
   // out of uses: updateHeldItem stops moving worldX/worldY, so don't draw it frozen there.
   if (!pogo || !player?.inputEnabled || !active || !pogo.itemAvailable) {
@@ -119,16 +142,29 @@ export function drawPogo(pogo, player, active) {
   }
 
   const angle = getHeldRenderAngle(pogo);
-  const flipped = cos(angle) < 0;
+  const img = getArt();
+  const anchorX = player.x + cos(angle) * ANCHOR_OFFSET;
+  const anchorY = player.y + sin(angle) * ANCHOR_OFFSET;
 
   push();
-  translate(pogo.worldX, pogo.worldY);
-  rotate(flipped ? angle + 180 : angle);
-  textSize(10);
-  textAlign(CENTER, CENTER);
-  stroke('#000000');
-  strokeWeight(2);
-  fill(pogo.touching ? color(255, 112, 80) : color(255));
-  text('pogo', 0, 0);
+  translate(anchorX, anchorY);
+
+  if (pogoText) {
+    // text pogo as easter egg
+    rotate(angle);
+    textSize(15);
+    ANCHOR_OFFSET = 30;
+    textFont('augiepixel');
+    textAlign(CENTER, CENTER);
+    noStroke();
+    fill(pogo.touching ? color(255, 112, 80) : color(255));
+    text('pogo', 0, 0);
+  } else if (img?.width) {
+    imageMode(CENTER);
+    rotate(angle + ART_ANGLE_OFFSET);
+    scale(ART_SCALE);
+    image(img, 0, 0);
+  }
+
   pop();
 }
