@@ -16,7 +16,8 @@ const LEVEL_IDS = [
   'campaign.2',
   'campaign.3',
   'campaign.4',
-  'campaign.5'
+  'campaign.5',
+  'campaign.6'
 ];
 
 let globalConfig = {};
